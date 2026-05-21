@@ -1,0 +1,166 @@
+<!-- https://newsdata.io/api/1/latest?apikey=pub_1578e9238925406ea00fc3d13d63a029&q=news -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>News of the Day</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f8;
+            color: #333;
+        }
+
+        header {
+            background: #1e90ff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .search-box {
+            display: flex;
+            justify-content: center;
+            margin: 20px;
+            gap: 10px;
+        }
+
+        .search-box input {
+            width: 300px;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        .search-box button {
+            padding: 10px 20px;
+            background: #1e90ff;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .search-box button:hover {
+            background: #187bcd;
+        }
+
+        .news-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .news-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .news-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .news-card .content {
+            padding: 15px;
+        }
+
+        .news-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .news-card p {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .news-card a {
+            text-decoration: none;
+            color: #1e90ff;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📰 News of the Day</h1>
+    <p>Get the latest news by location</p>
+</header>
+
+<div class="search-box">
+    <input type="text" id="locationInput" placeholder="Enter country or city (e.g. India, USA)">
+    <button onclick="getNews()">Search</button>
+</div>
+
+<div id="newsContainer" class="news-container"></div>
+
+<script>
+    const API_KEY = "pub_1578e9238925406ea00fc3d13d63a029";
+
+    function getNews() {
+        const location = document.getElementById("locationInput").value.trim();
+        const newsContainer = document.getElementById("newsContainer");
+
+        if (!location) {
+            alert("Please enter a location");
+            return;
+        }
+
+        newsContainer.innerHTML = '<div class="loading">Loading news...</div>';
+
+        const url = `https://newsdata.io/api/1/latest?apikey=${API_KEY}&q=${location}&language=en`;
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                newsContainer.innerHTML = "";
+
+                if (!data.results || data.results.length === 0) {
+                    newsContainer.innerHTML = "<p>No news found.</p>";
+                    return;
+                }
+
+                data.results.forEach(article => {
+                    const card = document.createElement("div");
+                    card.className = "news-card";
+
+                    card.innerHTML = `
+                        <img src="${article.image_url || 'https://via.placeholder.com/300x180'}">
+                        <div class="content">
+                            <h3>${article.title}</h3>
+                            <p>${article.description || "No description available."}</p>
+                            <a href="${article.link}" target="_blank">Read more →</a>
+                        </div>
+                    `;
+
+                    newsContainer.appendChild(card);
+                });
+            })
+            .catch(error => {
+                console.error(error);
+                newsContainer.innerHTML = "<p>Error loading news. Try again later.</p>";
+            });
+    }
+</script>
+
+</body>
+</html>
